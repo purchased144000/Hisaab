@@ -1,797 +1,263 @@
-
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hisaab</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#171721">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
-
 <style>
 *{box-sizing:border-box}
-body{font-family:Manrope,system-ui,sans-serif;margin:0;background:#171721;color:#f4f4f6}
-.wrap{max-width:720px;margin:0 auto;padding:20px 16px 190px}
-h1{font:700 30px Manrope,system-ui,sans-serif;margin:0 0 12px;color:#ffc212}
-.account{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}
-.account button{font-size:13px}
-#userEmail{font-size:12px;color:#a6a7b3;overflow-wrap:anywhere}
-#syncStatus{font-size:12px;color:#a6a7b3;flex-basis:100%;min-height:16px}
+[hidden]{display:none!important}
+body{color-scheme:dark;font-family:Manrope,system-ui,sans-serif;margin:0;background:#171721;color:#f4f4f6}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 230px}
+h1{font-size:30px;margin:0 0 12px;color:#ffc212}
+.account{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+#userEmail,#syncStatus,.sub,.kpi small{font-size:12px;color:#a6a7b3;font-weight:400;overflow-wrap:anywhere}
+#syncStatus{flex-basis:100%}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.kpi{border-radius:20px;padding:16px;background:#1f222b;min-width:0;border:1px solid #2d2d32}
-.kpi small{display:block;font-size:13px;color:#a6a7b3}
-.kpi b{display:block;font:700 24px Manrope,system-ui,sans-serif;margin-top:6px;overflow-wrap:anywhere}
-.bal{grid-column:1/-1;background:#2d2d32;border:1px solid #ffc212;text-align:center;padding:26px 16px}
-.bal small{color:#ffc212}
-.bal b{font-size:42px;color:#fff}
-.in{color:#4fd19a}
-.out{color:#ff7a70}
-.top{display:flex;justify-content:space-between;align-items:center;margin:22px 0 4px;font-size:14px}
+.kpi{border-radius:20px;padding:16px;background:#1f222b;border:1px solid #2d2d32;min-width:0}
+.kpi b{display:block;font-size:24px;margin-top:6px;overflow-wrap:anywhere}
+.bal{grid-column:1/-1;background:#2d2d32;border-color:#ffc212;text-align:center;padding:26px 16px}
+.kpi.bal small{color:#ffc212}.bal b{font-size:42px}
+.in{color:#4fd19a}.out{color:#ff7a70}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 4px;font-size:14px}
+.top label{margin-right:auto}
 input[type=checkbox]{width:18px;height:18px;accent-color:#ffc212;flex:none}
-button{font:600 14px Manrope,system-ui,sans-serif;border:1px solid #3b3b44;background:#2d2d32;color:#f4f4f6;border-radius:12px;padding:10px 12px;cursor:pointer}
-button:disabled{opacity:.55;cursor:default}
+button,input{font:inherit}
+button{font-size:14px;font-weight:600;border:1px solid #3b3b44;background:#2d2d32;color:#f4f4f6;border-radius:12px;padding:10px 12px;cursor:pointer}
+#del,#yes{background:#b3402f;border-color:#b3402f}
 .row{display:flex;gap:10px;align-items:center;background:#1f222b;border:1px solid #2d2d32;border-radius:16px;padding:12px;margin-top:10px}
-.row .mid{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
-.sub{font-size:12px;font-weight:400;color:#a6a7b3}
+.mid{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
 .amt{text-align:right;font-weight:700}
-.icon{border:0;background:#2d2d32;width:34px;height:34px;padding:0}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#1f222b;border:1px solid #2d2d32;border-radius:22px 22px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.icon{border:0;width:34px;height:34px;padding:0;flex:none}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#1f222b;border-top:1px solid #2d2d32;border-radius:22px 22px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
 .bar>div,.sheet>div{max-width:688px;margin:0 auto}
 .line{display:flex;gap:8px}
-#q{flex:1;min-width:0;font:inherit;padding:13px 14px;border:1px solid #3b3b44;border-radius:12px;background:#2d2d32;color:#f4f4f6}
+#q,#when{min-width:0;padding:13px 14px;border:1px solid #3b3b44;border-radius:12px;background:#2d2d32;color:#f4f4f6}
+#q{flex:1}#when{width:100%;margin-top:8px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
-.btns button{color:#fff;font-size:16px;padding:15px;border:0;border-radius:14px}
-#addIn{background:#ffc212;color:#171721}
-#addOut{background:#2d2d32;color:#ffc212;border:1px solid #ffc212}
-#msg{font-size:13px;color:#ff7a70}
+.btns button{font-size:16px;padding:15px}
+#addIn{background:#ffc212;border-color:#ffc212;color:#171721}
+#addOut{color:#ffc212;border-color:#ffc212}
+#msg{font-size:13px;color:#ffc212}#msg button{padding:4px 10px;margin:0 0 6px 8px}
 .sheet{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;z-index:5}
-.sheet[hidden]{display:none}
-.sheet>div{width:100%;background:#1f222b;border:1px solid #2d2d32;border-radius:22px 22px 0 0;padding:20px}
-#no{color:#f4f4f6!important}
-#yes{background:#b3402f;color:#fff}
-</style>
-</head>
-
-<body>
-
+.sheet>div{width:100%;background:#1f222b;border-radius:22px 22px 0 0;padding:20px}
+</style></head><body>
 <div class="wrap">
 <h1>Hisaab</h1>
-
 <div class="account">
-<button id="signIn">Sign in with Google</button>
-<button id="signOut" hidden>Sign out</button>
+<button id="signIn">Sign in with Google</button><button id="signOut" hidden>Sign out</button>
 <span id="userEmail"></span>
-<div id="syncStatus" aria-live="polite">
-Not signed in. Entries are saved on this device.
+<div id="syncStatus" aria-live="polite">Not signed in. Entries are saved on this device.</div>
 </div>
-</div>
-
 <div class="kpis">
-<div class="kpi">
-<small>Income</small>
-<b id="ci" class="in"></b>
+<div class="kpi"><small>Income</small><b id="ci" class="in"></b></div>
+<div class="kpi"><small>Expenses</small><b id="co" class="out"></b></div>
+<div class="kpi bal"><small>Balance</small><b id="ba"></b></div>
 </div>
-
-<div class="kpi">
-<small>Expenses</small>
-<b id="co" class="out"></b>
-</div>
-
-<div class="kpi bal">
-<small>Balance</small>
-<b id="ba"></b>
-</div>
-</div>
-
-<div class="top">
-<label><input type="checkbox" id="all"> Select all</label>
-<button id="exp">Export Excel</button>
-</div>
-
+<div class="top"><label><input type="checkbox" id="all"> Select all</label><button id="del" hidden></button><button id="exp">Export Excel</button></div>
 <div id="list"></div>
 </div>
-
-<div class="bar">
-<div>
+<div class="bar"><div>
 <div id="msg" aria-live="polite"></div>
-<div class="line">
-<input id="q" placeholder="coffee 120">
-<button id="mic" aria-label="Speak an entry">&#127908;</button>
-<button id="cancel" hidden>Cancel</button>
-</div>
-
-<div class="btns">
-<button id="addIn">+ Income</button>
-<button id="addOut">&minus; Expense</button>
-</div>
-</div>
-</div>
-
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ask" hidden>
-<div>
+<div class="line"><input id="q" placeholder="coffee 120 yesterday"><button id="cancel" hidden>Cancel</button></div>
+<input id="when" type="datetime-local" aria-label="Date and time" hidden>
+<div class="btns"><button id="addIn">+ Income</button><button id="addOut">&minus; Expense</button></div>
+</div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ask" hidden><div>
 <div id="ask"></div>
-<div class="btns">
-<button id="no">Keep it</button>
-<button id="yes">Delete</button>
-</div>
-</div>
-</div>
-
+<div class="btns"><button id="no">Keep</button><button id="yes">Delete</button></div>
+</div></div>
 <script type="module">
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-import {
-getAuth,
-GoogleAuthProvider,
-signInWithPopup,
-onAuthStateChanged,
-signOut,
-setPersistence,
-browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-import {
-getFirestore,
-collection,
-doc,
-getDocs,
-writeBatch
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-
-/* FIREBASE CONFIGURATION */
-
-const firebaseConfig = {
-apiKey: "AIzaSyB-FMR0-M2ja64fFat_bqToW7ZrIu-J0SI",
-authDomain: "hisaab-fe3ed.firebaseapp.com",
-projectId: "hisaab-fe3ed",
-storageBucket: "hisaab-fe3ed.firebasestorage.app",
-messagingSenderId: "173098488462",
-appId: "1:173098488462:web:0ec5b4698844f2de51afdf"
-};
-
-
-/* INITIALIZE FIREBASE */
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const provider = new GoogleAuthProvider();
+const app=initializeApp({
+apiKey:"AIzaSyB-FMR0-M2ja64fFat_bqToW7ZrIu-J0SI",
+authDomain:"hisaab-fe3ed.firebaseapp.com",
+projectId:"hisaab-fe3ed",
+storageBucket:"hisaab-fe3ed.firebasestorage.app",
+messagingSenderId:"173098488462",
+appId:"1:173098488462:web:0ec5b4698844f2de51afdf"
+});
+const auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
 provider.setCustomParameters({prompt:"select_account"});
 
+const KEY='cb_tx_v1',DEL='cb_tx_v1_deleted',OWNER='cb_owner';
+const $=i=>document.getElementById(i);
+const read=k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+let tx=read(KEY),sel=new Set(),editing=null,editWhen='';
+let ref=null,stop=null,ready=false,remote=new Map();
+const status=s=>$('syncStatus').textContent=s;
+const store=()=>localStorage.setItem(KEY,JSON.stringify(tx));
+function save(){store();push()}
 
-/* LOCAL DATA */
-
-var KEY='cb_tx_v1';
-var DELETED_KEY='cb_tx_v1_deleted';
-
-var $=function(i){return document.getElementById(i)};
-
-var tx=[],sel={},editing=null;
-var currentUser=null;
-var syncing=false;
-var syncAgain=false;
-
-try{
-tx=JSON.parse(localStorage.getItem(KEY)||'[]');
-if(!Array.isArray(tx))tx=[];
-}catch(e){
-tx=[];
+/* Sync: only changed entries are written; the newest edit wins */
+function send(id,data){
+remote.set(id,data);
+setDoc(doc(ref,id),data).catch(e=>{remote.delete(id);status('Sync failed: '+(e.code||e.message))});
 }
-
-function getDeleted(){
-try{
-var a=JSON.parse(localStorage.getItem(DELETED_KEY)||'[]');
-return Array.isArray(a)?a:[];
-}catch(e){
-return[];
+function push(){
+if(!ref||!ready)return;
+tx.forEach(t=>{const r=remote.get(t.id);if(!r||(!r.deleted&&(t.u||0)>(r.u||0)))send(t.id,{...t})});
+read(DEL).forEach(id=>{const r=remote.get(id);if(!r||!r.deleted)send(id,{deleted:true,deletedAt:Date.now()})});
 }
-}
-
-function setDeleted(a){
-localStorage.setItem(
-DELETED_KEY,
-JSON.stringify(Array.from(new Set(a)))
-);
-}
-
-function setStatus(s){
-$('syncStatus').textContent=s;
-}
-
-function save(){
-localStorage.setItem(KEY,JSON.stringify(tx));
-if(currentUser)syncNow();
-}
-
-
-/* CATEGORIES */
-
-var CATS={
-Food:/\b(coffee|tea|lunch|dinner|breakfast|snack|food|grocer)/i,
-Transport:/\b(fuel|petrol|diesel|uber|ola|bus|auto|metro|taxi|train)/i,
-Rent:/\brent/i,
-Bills:/\b(bill|recharge|wifi|electric)/i,
-Health:/\b(medicine|doctor|hospital|pharmacy)/i,
-Shopping:/\b(shopping|clothes|amazon|flipkart)/i,
-Salary:/\bsalary/i
-};
-
-function cat(s){
-for(var c in CATS){
-if(CATS[c].test(s))return c;
-}
-return 'Other';
-}
-
-function money(n){
-return (n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{
-maximumFractionDigits:2
+function listen(user){
+ref=collection(db,'users',user.uid,'transactions');
+status('Connecting…');
+stop=onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+snap.docChanges().forEach(c=>remote.set(c.doc.id,c.doc.data()));
+const gone=new Set(read(DEL)),map=new Map(tx.map(t=>[t.id,t]));
+remote.forEach((r,id)=>{
+if(r.deleted)gone.add(id);
+else if(!map.has(id)||(r.u||0)>=(map.get(id).u||0))map.set(id,r);
 });
+gone.forEach(id=>{map.delete(id);sel.delete(id)});
+localStorage.setItem(DEL,JSON.stringify([...gone]));
+tx=[...map.values()];store();
+if(editing&&gone.has(editing))stopEdit();
+if(!snap.metadata.fromCache)ready=true;
+push();render();
+status(snap.metadata.fromCache?'Offline. Changes will sync later.':snap.metadata.hasPendingWrites?'Syncing…':'Synced to '+(user.email||'your account'));
+},e=>status('Sync failed: '+(e.code||e.message)));
 }
 
-function withBal(){
-var b=0;
-return tx.slice().sort(function(a,c){
-return a.ts-c.ts;
-}).map(function(t){
-b=Math.round((b+(t.type==='in'?t.amt:-t.amt))*100)/100;
-return{t:t,bal:b};
-});
+const CATS={Food:/\b(coffee|tea|lunch|dinner|breakfast|snack|food|grocer)/i,Transport:/\b(fuel|petrol|diesel|uber|ola|bus|auto|metro|taxi|train)/i,Rent:/\brent/i,Bills:/\b(bill|recharge|wifi|electric)/i,Health:/\b(medicine|doctor|hospital|pharmacy)/i,Shopping:/\b(shopping|clothes|amazon|flipkart)/i,Salary:/\bsalary/i};
+const cat=s=>Object.keys(CATS).find(c=>CATS[c].test(s))||'Other';
+const money=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const day=ts=>new Date(ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const total=(list,type)=>list.reduce((s,t)=>t.type===type?s+t.amt:s,0);
+function withBal(){let b=0;return tx.slice().sort((a,c)=>a.ts-c.ts).map(t=>{b=Math.round((b+(t.type==='in'?t.amt:-t.amt))*100)/100;return{t,bal:b}})}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+
+//DATE-START
+const MON='(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const NUM={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function parseDate(s,now=new Date()){
+const pats=[
+[/\b(?:on )?(today|yesterday)\b/i,m=>[now.getDate()-(m[1].toLowerCase()==='today'?0:1),now.getMonth(),now.getFullYear()]],
+[new RegExp('\\b(?:on )?(\\d{1,2})(?:st|nd|rd|th)?[ -]'+MON+'\\b(?:[ ,-]+(20\\d\\d)\\b)?','i'),m=>[+m[1],NUM[m[2].slice(0,3).toLowerCase()],m[3]&&+m[3]]],
+[new RegExp('\\b(?:on )?'+MON+' (\\d{1,2})(?:st|nd|rd|th)?\\b(?:[ ,]+(20\\d\\d)\\b)?','i'),m=>[+m[2],NUM[m[1].slice(0,3).toLowerCase()],m[3]&&+m[3]]],
+[/\b(?:on )?(\d{1,2})[\/-](\d{1,2})(?:[\/-](20\d\d|\d\d))?\b/i,m=>[+m[1],m[2]-1,m[3]&&(+m[3]<100?2000+ +m[3]:+m[3])]]
+];
+for(const [re,get] of pats){
+const m=s.match(re);if(!m)continue;
+let text=m[0],[d,mo,y]=get(m),rest=s.replace(text,' ');
+/* "25 Dec 2000": if no other number is left, 2000 is the amount */
+if(y&&!/\d/.test(rest)&&/20\d\d$/.test(text)){text=text.replace(/[ ,-]+20\d\d$/,'');rest=s.replace(text,' ');y=0}
+if(!/\d/.test(rest))continue;
+let date=new Date(y||now.getFullYear(),mo,d,now.getHours(),now.getMinutes());
+if(!y&&date>now&&!/today|yesterday/i.test(text))date.setFullYear(date.getFullYear()-1);
+if(!/today|yesterday/i.test(text)&&(date.getMonth()!==mo||date.getDate()!==d))return{error:'That date does not exist'};
+return{rest,date};
 }
-
-function el(tag,cls,text){
-var e=document.createElement(tag);
-if(cls)e.className=cls;
-if(text)e.textContent=text;
-return e;
+return{rest:s,date:null};
 }
+//DATE-END
 
-function stopEdit(){
-editing=null;
-$('q').value='';
-$('cancel').hidden=true;
-$('msg').textContent='';
+const local=ts=>{const d=new Date(ts);return new Date(ts-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+function stopEdit(){editing=null;$('q').value='';$('when').hidden=true;$('cancel').hidden=true;$('msg').textContent=''}
+
+function selection(){
+const n=tx.filter(t=>sel.has(t.id)).length;
+$('del').hidden=!n;$('del').textContent='Delete ('+n+')';
+$('all').checked=n>0&&n===tx.length;
 }
-
-
-/* DISPLAY ENTRIES */
-
+function ask(text,ids){
+$('ask').textContent=text;$('sheet').hidden=false;
+$('yes').onclick=()=>{$('sheet').hidden=true;remove(ids)};
+}
+function remove(ids){
+const out=new Set(ids);
+localStorage.setItem(DEL,JSON.stringify([...new Set([...read(DEL),...out])]));
+tx=tx.filter(t=>!out.has(t.id));
+out.forEach(id=>sel.delete(id));
+if(out.has(editing))stopEdit();
+save();render();
+}
 function render(){
-
-var i=0,o=0;
-
-tx.forEach(function(t){
-if(t.type==='in')i+=t.amt;
-else o+=t.amt;
-});
-
-$('ci').textContent=money(i);
-$('co').textContent=money(o);
-$('ba').textContent=money(Math.round((i-o)*100)/100);
-
+const i=total(tx,'in'),o=total(tx,'out');
+$('ci').textContent=money(i);$('co').textContent=money(o);$('ba').textContent=money(Math.round((i-o)*100)/100);
 $('list').textContent='';
-
-withBal().reverse().forEach(function(r){
-
-var t=r.t;
-var d=el('div','row');
-
-var c=el('input');
-c.type='checkbox';
-c.checked=!!sel[t.id];
-
-c.onchange=function(){
-if(c.checked)sel[t.id]=1;
-else delete sel[t.id];
-};
-
-var m=el('div','mid',t.note);
-
-m.appendChild(el('div','sub',
-new Date(t.ts).toLocaleString('en-IN',{
-day:'numeric',
-month:'short',
-hour:'numeric',
-minute:'2-digit'
-})+', '+cat(t.note)
-));
-
-var a=el('div','amt');
-
-a.appendChild(el('div',t.type,
-(t.type==='in'?'+':'-')+money(t.amt)
-));
-
-a.appendChild(el('div','sub','Bal '+money(r.bal)));
-
-var ed=el('button','icon','✎');
-
-ed.setAttribute('aria-label','Edit entry');
-
-ed.onclick=function(){
-editing=t.id;
-$('q').value=t.note+' '+t.amt;
-$('cancel').hidden=false;
-$('msg').textContent='Editing. Tap Income or Expense to save.';
-$('q').focus();
-};
-
-var x=el('button','icon','×');
-
-x.setAttribute('aria-label','Delete entry');
-
-x.onclick=function(){
-
-$('ask').textContent='Delete "'+t.note+'" ('+money(t.amt)+')?';
-$('sheet').hidden=false;
-
-$('yes').onclick=function(){
-
-tx=tx.filter(function(y){
-return y.id!==t.id;
+withBal().reverse().forEach(({t,bal})=>{
+const d=el('div','row'),c=el('input');
+c.type='checkbox';c.checked=sel.has(t.id);c.setAttribute('aria-label','Select '+t.note);
+c.onchange=()=>{c.checked?sel.add(t.id):sel.delete(t.id);selection()};
+const m=el('div','mid',t.note);
+m.appendChild(el('div','sub',day(t.ts)+', '+new Date(t.ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+' · '+cat(t.note)));
+const a=el('div','amt');
+a.append(el('div',t.type,(t.type==='in'?'+':'-')+money(t.amt)),el('div','sub','Bal '+money(bal)));
+const ed=el('button','icon','✎');ed.setAttribute('aria-label','Edit entry');
+ed.onclick=()=>{editing=t.id;$('q').value=t.note+' '+t.amt;editWhen=local(t.ts);$('when').value=editWhen;$('when').hidden=false;$('cancel').hidden=false;$('msg').textContent='Editing. Tap Income or Expense to save.'};
+const x=el('button','icon','×');x.setAttribute('aria-label','Delete entry');
+x.onclick=()=>ask('Delete "'+t.note+'" ('+money(t.amt)+')?',[t.id]);
+d.append(c,m,a,ed,x);$('list').appendChild(d);
 });
-
-setDeleted(getDeleted().concat([t.id]));
-
-delete sel[t.id];
-
-if(editing===t.id)stopEdit();
-
-save();
-
-$('sheet').hidden=true;
-render();
-
-};
-
-};
-
-[c,m,a,ed,x].forEach(function(n){
-d.appendChild(n);
-});
-
-$('list').appendChild(d);
-
-});
-
-$('all').checked=tx.length>0&&tx.every(function(t){
-return sel[t.id];
-});
-
+selection();
 }
-
-
-/* ADD AND EDIT ENTRIES */
 
 function add(type){
-
-var s=$('q').value.trim().replace(/[.!]$/,'');
-
-var m=s.match(/\d[\d,]*(\.\d+)?(?!.*\d)/);
-
-var amt=m?parseFloat(m[0].replace(/,/g,'')):0;
-
-if(!amt){
-$('msg').textContent='Type an item and amount, like coffee 120';
-return;
-}
-
-var word=/^(in|income|received)\b|\b(in|income|received)$/i;
-
-var rest=(s.slice(0,m.index)+s.slice(m.index+m[0].length))
-.replace(/₹|\brupees\b/ig,'')
-.replace(/\s+/g,' ')
-.trim();
-
-if(!type){
-type=(word.test(s)||word.test(rest))?'in':'out';
-}
-
-var note=(type==='in'
-?rest.replace(/^(in|received)\b|\b(in|received)$/i,'')
-:rest).trim()||(type==='in'?'Income':'Expense');
-
+const raw=$('q').value.trim().replace(/[.!]$/,'');
+const p=editing?{rest:raw,date:null}:parseDate(raw);
+if(p.error){$('msg').textContent=p.error;return}
+const s=p.rest.replace(/\s+/g,' ').trim();
+const m=s.match(/\d[\d,]*(\.\d+)?(?!.*\d)/),amt=m?parseFloat(m[0].replace(/,/g,'')):0;
+if(!amt){$('msg').textContent='Type an item and amount, like coffee 120';return}
+const word=/^(in|income|received)\b|\b(in|income|received)$/i;
+const rest=(s.slice(0,m.index)+s.slice(m.index+m[0].length)).replace(/₹|\brupees\b/ig,'').replace(/\s+/g,' ').trim();
+if(!type)type=(word.test(s)||word.test(rest))?'in':'out';
+const note=(type==='in'?rest.replace(/^(in|received)\b|\b(in|received)$/i,''):rest).trim()||(type==='in'?'Income':'Expense');
+let added=null;
 if(editing){
-
-tx.forEach(function(t){
-if(t.id===editing){
-t.type=type;
-t.amt=amt;
-t.note=note;
-}
-});
-
+const t=tx.find(t=>t.id===editing),w=$('when').value;
+if(t){Object.assign(t,{type,amt,note,u:Date.now()});if(w&&w!==editWhen)t.ts=new Date(w).getTime()}
 }else{
-
-tx.push({
-id:'t'+Date.now(),
-type:type,
-amt:amt,
-note:note,
-ts:Date.now()
-});
-
+added={id:'t'+Date.now()+Math.random().toString(36).slice(2,6),type,amt,note,ts:(p.date||new Date()).getTime(),u:Date.now()};
+tx.push(added);
 }
-
-stopEdit();
-save();
-render();
-
+stopEdit();save();render();
+if(added&&p.date){
+$('msg').textContent='Saved for '+day(added.ts);
+const b=el('button','','Undo');b.onclick=()=>{remove([added.id]);$('msg').textContent='';$('q').value=raw};
+$('msg').appendChild(b);
 }
-
-$('addIn').onclick=function(){add('in')};
-$('addOut').onclick=function(){add('out')};
+}
+$('addIn').onclick=()=>add('in');
+$('addOut').onclick=()=>add('out');
 $('cancel').onclick=stopEdit;
-
-$('no').onclick=function(){
-$('sheet').hidden=true;
+$('no').onclick=()=>$('sheet').hidden=true;
+$('q').onkeydown=e=>{if(e.key==='Enter'){const old=tx.find(t=>t.id===editing);add(old?old.type:'')}};
+$('all').onchange=()=>{sel=new Set($('all').checked?tx.map(t=>t.id):[]);render()};
+$('del').onclick=()=>{
+const list=tx.filter(t=>sel.has(t.id));
+ask('Delete '+list.length+' entries? Income '+money(total(list,'in'))+', expenses '+money(total(list,'out'))+'.',list.map(t=>t.id));
+};
+$('exp').onclick=()=>{
+const picked=tx.some(t=>sel.has(t.id)),rows=withBal().filter(r=>!picked||sel.has(r.t.id));
+if(!rows.length){$('msg').textContent='Nothing to export';return}
+const L=['Date,Time,Item,Category,Income,Expense,Balance'];
+rows.forEach(({t,bal})=>{const d=new Date(t.ts);let n=t.note;if(/^[=+\-@]/.test(n))n="'"+n;
+L.push([d.toLocaleDateString('en-IN'),d.toLocaleTimeString('en-IN',{hour12:false}),'"'+n.replace(/"/g,'""')+'"',cat(t.note),t.type==='in'?t.amt:'',t.type==='out'?t.amt:'',bal].join(','))});
+const u=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+const a=el('a');a.href=u;a.download='hisaab.csv';document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(u),1000);
 };
 
-$('q').onkeydown=function(e){
-if(e.key==='Enter'){
-var old=tx.filter(function(t){
-return t.id===editing;
-})[0];
-
-add(old?old.type:'');
-}
-};
-
-$('all').onchange=function(){
-
-sel={};
-
-if($('all').checked){
-tx.forEach(function(t){
-sel[t.id]=1;
+$('signIn').onclick=()=>signInWithPopup(auth,provider).catch(e=>status('Sign-in failed: '+(e.code||e.message)));
+$('signOut').onclick=()=>signOut(auth).catch(e=>status('Could not sign out: '+(e.code||e.message)));
+onAuthStateChanged(auth,user=>{
+if(stop)stop();
+stop=ref=null;ready=false;remote=new Map();
+$('signIn').hidden=!!user;$('signOut').hidden=!user;
+$('userEmail').textContent=user?(user.displayName||user.email||''):'';
+if(!user){status('Not signed in. Entries are saved on this device.');return}
+const owner=localStorage.getItem(OWNER);
+if(owner&&owner!==user.uid){status('Not synced: this device holds another account’s entries.');return}
+localStorage.setItem(OWNER,user.uid);
+listen(user);
 });
-}
-
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 render();
-
-};
-
-
-/* VOICE INPUT */
-
-$('mic').onclick=function(){
-
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-
-if(!SR){
-$('msg').textContent='Voice input is not supported here';
-return;
-}
-
-var r=new SR();
-r.lang='en-IN';
-
-r.onresult=function(e){
-$('q').value=e.results[0][0].transcript;
-if(!editing)add('');
-};
-
-r.onerror=function(){
-$('msg').textContent='Could not hear you. Try typing it.';
-};
-
-r.start();
-
-};
-
-
-/* EXPORT CSV */
-
-$('exp').onclick=function(){
-
-var picked=Object.keys(sel).length;
-
-var rows=withBal().filter(function(r){
-return !picked||sel[r.t.id];
-});
-
-if(!rows.length){
-$('msg').textContent='Nothing to export';
-return;
-}
-
-var L=['Date,Time,Item,Category,Income,Expense,Balance'];
-
-rows.forEach(function(r){
-
-var t=r.t;
-var d=new Date(t.ts);
-var n=t.note;
-
-if(/^[=+\-@]/.test(n))n="'"+n;
-
-L.push([
-d.toLocaleDateString('en-IN'),
-d.toLocaleTimeString('en-IN',{hour12:false}),
-'"'+n.replace(/"/g,'""')+'"',
-cat(t.note),
-t.type==='in'?t.amt:'',
-t.type==='out'?t.amt:'',
-r.bal
-].join(','));
-
-});
-
-var u=URL.createObjectURL(new Blob(
-['\ufeff'+L.join('\r\n')],
-{type:'text/csv;charset=utf-8'}
-));
-
-var a=document.createElement('a');
-a.href=u;
-a.download='hisaab.csv';
-
-document.body.appendChild(a);
-a.click();
-a.remove();
-
-setTimeout(function(){
-URL.revokeObjectURL(u);
-},1000);
-
-};
-
-
-/* FIRESTORE SYNCHRONIZATION */
-
-async function syncNow(){
-
-if(!currentUser)return;
-
-if(syncing){
-syncAgain=true;
-return;
-}
-
-syncing=true;
-setStatus('Syncing your entries…');
-
-try{
-
-const uid=currentUser.uid;
-
-const ref=collection(
-db,
-'users',
-uid,
-'transactions'
-);
-
-const snap=await getDocs(ref);
-
-const deleted=new Set(getDeleted());
-const remote=[];
-
-snap.forEach(function(d){
-
-const data=d.data();
-
-if(data && data.deleted===true){
-deleted.add(d.id);
-}
-else if(data && data.id){
-remote.push(data);
-}
-
-});
-
-const localById=new Map(
-tx.map(function(t){
-return [t.id,t];
-})
-);
-
-// Merge cloud entries that are not already stored locally.
-// Existing local entries take priority.
-
-remote.forEach(function(t){
-
-if(!deleted.has(t.id)&&!localById.has(t.id)){
-localById.set(t.id,t);
-}
-
-});
-
-tx=Array.from(localById.values()).filter(function(t){
-return !deleted.has(t.id);
-});
-
-setDeleted(Array.from(deleted));
-
-localStorage.setItem(KEY,JSON.stringify(tx));
-
-// Upload entries and deletion records in batches.
-
-let pending=writeBatch(db);
-let n=0;
-
-for(const t of tx){
-
-pending.set(doc(ref,t.id),t);
-
-if(++n===450){
-await pending.commit();
-pending=writeBatch(db);
-n=0;
-}
-
-}
-
-for(const id of deleted){
-
-pending.set(doc(ref,id),{
-deleted:true,
-deletedAt:Date.now()
-});
-
-if(++n===450){
-await pending.commit();
-pending=writeBatch(db);
-n=0;
-}
-
-}
-
-if(n){
-await pending.commit();
-}
-
-render();
-
-setStatus(
-'Synced to Google account: '+(currentUser.email||'signed in')
-);
-
-}catch(err){
-
-console.error('Firebase sync failed:',err);
-
-setStatus(
-'Sync failed: '+(err.code||err.message||'Check connection and Firestore rules.')
-);
-
-}finally{
-
-syncing=false;
-
-if(syncAgain){
-syncAgain=false;
-syncNow();
-}
-
-}
-
-}
-
-
-/* GOOGLE SIGN-IN - POPUP METHOD */
-
-$('signIn').onclick=async function(){
-
-$('signIn').disabled=true;
-setStatus('Opening Google sign-in…');
-
-try{
-
-// Keep the login session on this device.
-await setPersistence(auth,browserLocalPersistence);
-
-// Open Google account selection.
-const result=await signInWithPopup(auth,provider);
-
-currentUser=result.user;
-
-setStatus(
-'Google sign-in successful. Synchronizing…'
-);
-
-// onAuthStateChanged also initiates synchronization.
-await syncNow();
-
-}catch(err){
-
-console.error('Google sign-in error:',err);
-
-setStatus(
-'Sign-in failed: '+(err.code||err.message)
-);
-
-}finally{
-
-$('signIn').disabled=false;
-
-}
-
-};
-
-
-/* SIGN OUT */
-
-$('signOut').onclick=async function(){
-
-try{
-
-await signOut(auth);
-
-}catch(err){
-
-setStatus(
-'Could not sign out: '+(err.code||err.message)
-);
-
-}
-
-};
-
-
-/* AUTHENTICATION STATE */
-
-onAuthStateChanged(auth,function(user){
-
-currentUser=user;
-
-$('signIn').hidden=!!user;
-$('signOut').hidden=!user;
-
-$('userEmail').textContent=user
-?(user.displayName||user.email||'Signed in')
-:'';
-
-if(user){
-
-syncNow();
-
-}else{
-
-setStatus(
-'Not signed in. Entries are saved on this device.'
-);
-
-}
-
-});
-
-
-/* RETRY SYNCHRONIZATION WHEN ONLINE */
-
-document.addEventListener('visibilitychange',function(){
-
-if(!document.hidden&&currentUser){
-syncNow();
-}
-
-});
-
-window.addEventListener('online',function(){
-
-if(currentUser){
-syncNow();
-}
-
-});
-
-
-/* SERVICE WORKER */
-
-if('serviceWorker' in navigator){
-
-navigator.serviceWorker.register('sw.js').catch(function(e){
-console.warn('Service worker registration failed',e);
-});
-
-}
-
-render();
-
 </script>
-</body>
-</html>
+</body></html>
