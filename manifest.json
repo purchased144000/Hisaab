@@ -1,6 +1,6 @@
 {
-  "name": "Cashbook",
-  "short_name": "Cashbook",
+  "name": "Hisaab",
+  "short_name": "Hisaab",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f6f8",
